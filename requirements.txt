@@ -1,0 +1,14 @@
+deepgram
+reportlab
+python-docx
+deepgram-sdk==2.11.0
+django
+djangorestframework
+python-dotenv
+openai
+requests
+PyJWT
+djoser
+social-auth-app-django
+deepgram-sdk
+corsheaders
