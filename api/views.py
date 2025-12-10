@@ -5,9 +5,19 @@ from deepgram import Deepgram
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
-openai = OpenAI(api_key=OPENAI_API_KEY)
-deepgram = Deepgram(os.environ.get("DEEPGRAM_API_KEY"))
+def get_openai_client():
+    """Получить клиент OpenAI, инициализированный с API ключом"""
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        raise ValueError("OPENAI_API_KEY environment variable is not set")
+    return OpenAI(api_key=api_key)
+
+def get_deepgram_client():
+    """Получить клиент Deepgram, инициализированный с API ключом"""
+    api_key = os.environ.get("DEEPGRAM_API_KEY")
+    if not api_key:
+        raise ValueError("DEEPGRAM_API_KEY environment variable is not set")
+    return Deepgram(api_key)
 @csrf_exempt
 async def transcribe(request):
     if request.method == "POST":
@@ -44,6 +54,7 @@ async def transcribe(request):
                     "Error: You need to choose a file to transcribe your own audio."
                 )
 
+            deepgram = get_deepgram_client()
             transcription = await deepgram.transcription.prerecorded(
                 dgRequest, dgFeatures
             )
@@ -61,6 +72,7 @@ async def transcribe(request):
                 })
 
             # If >300 chars → Summarize using ChatGPT
+            openai = get_openai_client()
             chat_response = openai.chat.completions.create(
                 model="gpt-4o",
                 messages=[

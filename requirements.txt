@@ -9,4 +9,5 @@ requests
 PyJWT
 djoser
 social-auth-app-django
-corsheaders
+django-cors-headers
+gunicorn
